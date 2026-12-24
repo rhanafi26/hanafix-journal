@@ -18,6 +18,8 @@ async function CalendarContent() {
   return <Calendar initialMonth={month} initialTrades={trades} />;
 }
 
+export const instant = false;
+
 export default function CalendarPage() {
   return (
     <main className="min-h-screen p-4 md:p-8 max-w-5xl mx-auto">
