@@ -7,7 +7,6 @@ import Calendar from '@/components/Calendar';
 import LogoutButton from '@/components/LogoutButton';
 import type { Trade } from '@/components/DayModal';
 
-export const instant = false;
 // Komponen ini membaca cookie dan database, harus berada di dalam Suspense
 async function CalendarContent() {
   if (!(await isAuthenticated())) {
