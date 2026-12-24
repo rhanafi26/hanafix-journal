@@ -7,6 +7,7 @@ import Calendar from '@/components/Calendar';
 import LogoutButton from '@/components/LogoutButton';
 import type { Trade } from '@/components/DayModal';
 
+export const instant = false;
 // Komponen ini membaca cookie dan database, harus berada di dalam Suspense
 async function CalendarContent() {
   if (!(await isAuthenticated())) {
@@ -30,7 +31,7 @@ async function CalendarContent() {
 
   return <Calendar initialMonth={month} initialTrades={trades} />;
 }
-export const instant = false;
+
 // Halaman utama tidak membaca data runtime, dapat di-prerender sebagai shell statis
 export default function CalendarPage() {
   return (
