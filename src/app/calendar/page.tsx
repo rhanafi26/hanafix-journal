@@ -30,7 +30,7 @@ async function CalendarContent() {
 
   return <Calendar initialMonth={month} initialTrades={trades} />;
 }
-
+export const instant = false;
 // Halaman utama tidak membaca data runtime, dapat di-prerender sebagai shell statis
 export default function CalendarPage() {
   return (
