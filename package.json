@@ -21,8 +21,8 @@
     "@types/node": "^20.19.43",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
+    "eslint": "^9",
+    "eslint-config-next": "^15.5.12",
     "postcss": "^8.5.35",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
