@@ -11,17 +11,19 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
     "date-fns": "^4.4.0",
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "next": "^15.5.12",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20.19.43",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "postcss": "^8.5.35",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

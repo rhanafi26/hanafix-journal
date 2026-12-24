@@ -24,11 +24,6 @@ export default function DayModal({ date, trades, onClose, onRefresh }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setPnl('');
-    setNote('');
-    setError('');
-  }, [date]);
 
   async function addTrade(e: React.FormEvent) {
     e.preventDefault();

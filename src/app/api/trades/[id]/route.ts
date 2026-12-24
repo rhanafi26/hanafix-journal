@@ -32,7 +32,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   if (data?.trade_date) {
-    revalidateTag(`trades-${data.trade_date.slice(0, 7)}`, 'minutes');
+    revalidateTag(`trades-${data.trade_date.slice(0, 7)}`);
   }
 
   return NextResponse.json({ trade: data });
@@ -58,7 +58,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   }
 
   if (existing?.trade_date) {
-    revalidateTag(`trades-${existing.trade_date.slice(0, 7)}`, 'minutes');
+    revalidateTag(`trades-${existing.trade_date.slice(0, 7)}`);
   }
 
   return NextResponse.json({ ok: true });

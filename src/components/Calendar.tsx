@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react';
 import {
   buildMonthGrid,
-  currentMonthWIB,
   formatMonthLabel,
   nextMonth,
   prevMonth,
@@ -117,12 +116,13 @@ export default function Calendar({ initialMonth, initialTrades }: Props) {
       </div>
 
       {selectedDate && (
-        <DayModal
-          date={selectedDate}
-          trades={selectedTrades}
-          onClose={() => setSelectedDate(null)}
-          onRefresh={refresh}
-        />
+      <DayModal
+        key={selectedDate}
+        date={selectedDate}
+        trades={selectedTrades}
+        onClose={() => setSelectedDate(null)}
+        onRefresh={refresh}
+      />
       )}
     </div>
   );

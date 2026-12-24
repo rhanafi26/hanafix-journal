@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   }
 
   const month = trade_date.slice(0, 7);
-  revalidateTag(`trades-${month}`, 'minutes');
+  revalidateTag(`trades-${month}`);
 
   return NextResponse.json({ trade: data });
 }

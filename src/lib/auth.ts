@@ -1,6 +1,5 @@
 import { cookies } from 'next/headers';
 import crypto from 'crypto';
-import { cacheLife } from 'next/cache';
 export const SESSION_COOKIE = 'hanafix_session';
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
@@ -29,8 +28,6 @@ export function verifySessionToken(token: string | undefined): boolean {
 }
 
 export async function isAuthenticated(): Promise<boolean> {
-  'use cache: private';
-  cacheLife({ stale: 60 });
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   return verifySessionToken(token);
