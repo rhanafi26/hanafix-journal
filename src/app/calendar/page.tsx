@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { isAuthenticated } from '@/lib/auth';
 import { currentMonthWIB } from '@/lib/date';
 import { getTradesByMonth } from '@/lib/trades';
+import { getQuoteOfDayWIB } from '@/lib/quotes';
 import Calendar from '@/components/Calendar';
 import LogoutButton from '@/components/LogoutButton';
 import type { Trade } from '@/components/DayModal';
@@ -14,10 +15,10 @@ async function CalendarContent() {
 
   const month = currentMonthWIB();
   const trades = (await getTradesByMonth(month)) as Trade[];
+  const quote = getQuoteOfDayWIB();
 
-  return <Calendar initialMonth={month} initialTrades={trades} />;
+  return <Calendar initialMonth={month} initialTrades={trades} quote={quote} />;
 }
-
 
 export default function CalendarPage() {
   return (
