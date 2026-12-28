@@ -29,24 +29,21 @@ export function wibDateToUtc(dateStr: string): Date {
  */
 export function buildMonthGrid(monthStr: string): { date: string | null; day: number | null }[] {
   const [year, month] = monthStr.split('-').map(Number);
-  const first = startOfMonth(new Date(Date.UTC(year, month - 1, 1)));
-  const last = endOfMonth(first);
+  const firstUtc = new Date(Date.UTC(year, month - 1, 1));
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-  const days = eachDayOfInterval({ start: first, end: last });
-
-  // getDay(): 0=Sun, 1=Mon ... 6=Sat
-  // We want Monday first: Mon=0, Tue=1, ..., Sun=6
-  const firstDow = (getDay(first) + 6) % 7;
+  // getUTCDay(): 0=Sun, 1=Mon ... 6=Sat
+  // Monday-first: Mon=0 ... Sun=6
+  const firstDow = (firstUtc.getUTCDay() + 6) % 7;
 
   const cells: { date: string | null; day: number | null }[] = [];
   for (let i = 0; i < firstDow; i++) cells.push({ date: null, day: null });
-  for (const d of days) {
-    cells.push({
-      date: format(d, 'yyyy-MM-dd'),
-      day: d.getUTCDate(),
-    });
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    cells.push({ date: dateStr, day });
   }
-  // pad to 42 cells (6 rows x 7)
+
   while (cells.length % 7 !== 0) cells.push({ date: null, day: null });
 
   return cells;
