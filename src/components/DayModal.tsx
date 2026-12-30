@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { formatMoney } from '@/lib/format';
 
 export type Trade = {
@@ -16,14 +16,22 @@ type Props = {
   trades: Trade[];
   onClose: () => void;
   onRefresh: () => void;
+  onOptimisticAdd: (t: Trade) => void;
+  onOptimisticDelete: (id: string) => void;
 };
 
-export default function DayModal({ date, trades, onClose, onRefresh }: Props) {
+export default function DayModal({
+  date,
+  trades,
+  onClose,
+  onRefresh,
+  onOptimisticAdd,
+  onOptimisticDelete,
+}: Props) {
   const [pnl, setPnl] = useState('');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
 
   async function addTrade(e: React.FormEvent) {
     e.preventDefault();
@@ -34,6 +42,19 @@ export default function DayModal({ date, trades, onClose, onRefresh }: Props) {
     }
     setSaving(true);
     setError('');
+
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: Trade = {
+      id: tempId,
+      trade_date: date,
+      pnl: val,
+      note,
+      created_at: new Date().toISOString(),
+    };
+    onOptimisticAdd(optimistic);
+    setPnl('');
+    setNote('');
+
     try {
       const res = await fetch('/api/trades', {
         method: 'POST',
@@ -42,20 +63,34 @@ export default function DayModal({ date, trades, onClose, onRefresh }: Props) {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
+        onOptimisticDelete(tempId);
         setError(d.error || 'Failed to save');
+        setPnl(String(val));
+        setNote(note);
         return;
       }
-      setPnl('');
-      setNote('');
       onRefresh();
+    } catch {
+      onOptimisticDelete(tempId);
+      setError('Network error');
+      setPnl(String(val));
+      setNote(note);
     } finally {
       setSaving(false);
     }
   }
 
   async function deleteTrade(id: string) {
-    await fetch(`/api/trades/${id}`, { method: 'DELETE' });
-    onRefresh();
+    if (id.startsWith('temp-')) return;
+    onOptimisticDelete(id);
+    try {
+      const res = await fetch(`/api/trades/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        onRefresh();
+      }
+    } catch {
+      onRefresh();
+    }
   }
 
   return (
@@ -133,6 +168,7 @@ export default function DayModal({ date, trades, onClose, onRefresh }: Props) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={2}
+              maxLength={500}
               placeholder="Reason / setup"
               className="w-full rounded-md px-3 py-2 outline-none resize-none"
               style={{ background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--text)' }}

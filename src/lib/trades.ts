@@ -1,5 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase';
 
+const TRADE_COLUMNS = 'id, trade_date, pnl, note, created_at';
+
 export async function getTradesByMonth(month: string) {
   const start = `${month}-01`;
   const [y, m] = month.split('-').map(Number);
@@ -7,7 +9,7 @@ export async function getTradesByMonth(month: string) {
 
   const { data } = await supabaseAdmin
     .from('trades')
-    .select('*')
+    .select(TRADE_COLUMNS)
     .gte('trade_date', start)
     .lt('trade_date', nextM)
     .order('trade_date', { ascending: true })

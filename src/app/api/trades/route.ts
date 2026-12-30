@@ -2,13 +2,17 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { isAuthenticated } from '@/lib/auth';
 import { revalidateTag } from 'next/cache';
+import { isValidDateStr, isValidPnl, normalizeNote } from '@/lib/validation';
+
+const TRADE_COLUMNS = 'id, trade_date, pnl, note, created_at';
+
 export async function GET(req: Request) {
   if (!(await isAuthenticated())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const { searchParams } = new URL(req.url);
-  const month = searchParams.get('month'); // YYYY-MM
+  const month = searchParams.get('month');
   if (!month || !/^\d{4}-\d{2}$/.test(month)) {
     return NextResponse.json({ error: 'Invalid month' }, { status: 400 });
   }
@@ -19,7 +23,7 @@ export async function GET(req: Request) {
 
   const { data, error } = await supabaseAdmin
     .from('trades')
-    .select('*')
+    .select(TRADE_COLUMNS)
     .gte('trade_date', start)
     .lt('trade_date', nextMonth)
     .order('trade_date', { ascending: true })
@@ -39,14 +43,14 @@ export async function POST(req: Request) {
   const body = await req.json();
   const { trade_date, pnl, note } = body;
 
-  if (!trade_date || typeof pnl !== 'number' || Number.isNaN(pnl)) {
+  if (!isValidDateStr(trade_date) || !isValidPnl(pnl)) {
     return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
   }
 
   const { data, error } = await supabaseAdmin
     .from('trades')
-    .insert({ trade_date, pnl, note: note ?? '' })
-    .select()
+    .insert({ trade_date, pnl, note: normalizeNote(note) })
+    .select(TRADE_COLUMNS)
     .single();
 
   if (error) {

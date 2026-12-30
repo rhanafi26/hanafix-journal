@@ -22,7 +22,11 @@ type Props = {
 export default function Calendar({ initialMonth, initialTrades, quote }: Props) {
   const [month, setMonth] = useState(initialMonth);
   const [trades, setTrades] = useState<Trade[]>(initialTrades);
+  const [cache, setCache] = useState<Map<string, Trade[]>>(
+    () => new Map([[initialMonth, initialTrades]])
+  );
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const cells = useMemo(() => buildMonthGrid(month), [month]);
@@ -40,12 +44,30 @@ export default function Calendar({ initialMonth, initialTrades, quote }: Props) 
     [trades]
   );
 
-  async function loadMonth(m: string) {
+  async function fetchMonth(m: string): Promise<Trade[]> {
+    const res = await fetch(`/api/trades?month=${m}`);
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(d.error || 'Failed to load');
+    }
+    const data = await res.json();
+    return data.trades ?? [];
+  }
+
+  async function loadMonth(m: string, force = false) {
+    if (!force && cache.has(m)) {
+      setTrades(cache.get(m)!);
+      setError(null);
+      return;
+    }
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch(`/api/trades?month=${m}`);
-      const data = await res.json();
-      setTrades(data.trades ?? []);
+      const data = await fetchMonth(m);
+      setTrades(data);
+      setCache((prev) => new Map(prev).set(m, data));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load');
     } finally {
       setLoading(false);
     }
@@ -64,7 +86,7 @@ export default function Calendar({ initialMonth, initialTrades, quote }: Props) 
   }
 
   function refresh() {
-    loadMonth(month);
+    loadMonth(month, true);
   }
 
   const selectedTrades = selectedDate
@@ -110,6 +132,21 @@ export default function Calendar({ initialMonth, initialTrades, quote }: Props) 
         </button>
       </div>
 
+      {error && (
+        <div
+          className="rounded-md p-3 mb-4 text-sm flex items-center justify-between"
+          style={{ background: 'var(--bg-elev)', border: '1px solid var(--loss)', color: 'var(--loss)' }}
+        >
+          <span>{error}</span>
+          <button
+            onClick={() => loadMonth(month, true)}
+            className="text-xs underline ml-3"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-7 gap-1 md:gap-2 mb-2">
         {WEEKDAYS.map((d) => (
           <div
@@ -150,6 +187,8 @@ export default function Calendar({ initialMonth, initialTrades, quote }: Props) 
           trades={selectedTrades}
           onClose={() => setSelectedDate(null)}
           onRefresh={refresh}
+          onOptimisticAdd={(t) => setTrades((prev) => [...prev, t])}
+          onOptimisticDelete={(id) => setTrades((prev) => prev.filter((t) => t.id !== id))}
         />
       )}
     </div>

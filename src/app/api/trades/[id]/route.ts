@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { isAuthenticated } from '@/lib/auth';
 import { revalidateTag } from 'next/cache';
+import { isValidPnl, normalizeNote } from '@/lib/validation';
+
+const TRADE_COLUMNS = 'id, trade_date, pnl, note, created_at';
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await isAuthenticated())) {
@@ -13,8 +16,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { pnl, note } = body;
 
   const updates: Record<string, unknown> = {};
-  if (typeof pnl === 'number' && !Number.isNaN(pnl)) updates.pnl = pnl;
-  if (typeof note === 'string') updates.note = note;
+  if (pnl !== undefined) {
+    if (!isValidPnl(pnl)) {
+      return NextResponse.json({ error: 'Invalid pnl' }, { status: 400 });
+    }
+    updates.pnl = pnl;
+  }
+  if (note !== undefined) {
+    updates.note = normalizeNote(note);
+  }
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
@@ -24,7 +34,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .from('trades')
     .update(updates)
     .eq('id', id)
-    .select()
+    .select(TRADE_COLUMNS)
     .single();
 
   if (error) {
